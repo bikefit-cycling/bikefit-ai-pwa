@@ -13,13 +13,19 @@
   }
   function compute(r, b, current = {}) {
     r=r||{}; b=b||{};
-    const inseam=num(r.inseam), height=num(r.height), stack=num(b.stack), frameReach=num(b.reach), stem=num(b.stem);
+    const inseam=num(r.inseam), height=num(r.height), stack=num(b.stack), frameReach=num(b.reach), stem=num(b.stem), crankLength=num(b.crankLength);
     const issues=[];
     if (inseam===null || inseam<=0) issues.push("Inserire il cavallo in millimetri per calcolare il riferimento iniziale dell'altezza sella.");
     if (height===null || height<=0) issues.push("Altezza ciclista assente o non valida.");
     if (stack===null || stack<=0 || frameReach===null || frameReach<=0) issues.push("Inserire stack e reach ufficiali del telaio in millimetri.");
     if (stem===null || stem<=0) issues.push("Lunghezza attacco mancante o non valida.");
-    const saddle=inseam!==null && inseam>0 ? rnd(inseam*0.883,0) : null;
+    if (crankLength===null || crankLength<100 || crankLength>220) issues.push("Inserire una lunghezza pedivella valida (100–220 mm) nella scheda della bicicletta.");
+    const rawSaddle=inseam!==null && inseam>0 ? inseam*0.883 : null;
+    const crankValid=crankLength!==null && crankLength>=100 && crankLength<=220;
+    // Non applichiamo una correzione automatica all'altezza sella: la pedivella cambia
+    // sia l'estensione al PMI sia la flessione al PMA. La quota va verificata dinamicamente.
+    const saddle=rawSaddle!==null && crankValid ? rnd(rawSaddle,0) : null;
+    const pedalPath=crankValid ? {length:crankLength,radius:crankLength,diameter:rnd(crankLength*2,1),circumference:rnd(2*Math.PI*crankLength,1),deltaVs170:rnd(crankLength-170,1),verticalStroke:rnd(crankLength*2,1),status:"Geometria ideale della traiettoria dell’asse pedale; non include lunghezza pedale, scarpa o movimento del piede."} : null;
     const feet=["right","left"].map(side=>{
       const f=r.feet?.[side]||{}, L=num(f.length), m1=num(f.mtp1), m5=num(f.mtp5);
       const valid=L!==null && L>0;
@@ -28,19 +34,20 @@
         fifthMTPFromToe:valid&&m5!==null?rnd(L-m5):null,width:num(f.width),
         validation:(!valid?"Lunghezza piede non inserita":(m1!==null&&(m1<0||m1>L)?"Controllare la misura della 1ª MTP":"ok"))};
     });
-    const inputs=[inseam,height,stack,frameReach,stem];
-    const completeness=Math.round(inputs.filter(v=>v!==null&&v>0).length/5*100);
+    const inputs=[inseam,height,stack,frameReach,stem,crankLength];
+    const completeness=Math.round(inputs.filter(v=>v!==null&&v>0).length/6*100);
     const curSaddle=num(current.saddle);
     return {
       createdAt:new Date().toISOString(),riderId:r.id||null,bikeId:b.id||null,completeness,issues,
-      saddleHeight:{value:saddle,unit:"mm",method:"cavallo × 0,883",status:"baseline preliminare: non è una quota prescrittiva",deltaFromCurrent:saddle!==null&&curSaddle!==null?rnd(saddle-curSaddle,0):null},
+      saddleHeight:{value:saddle,rawValue:rawSaddle!==null?rnd(rawSaddle,0):null,unit:"mm",method:"cavallo × 0,883; baseline preliminare, senza correzione automatica per pedivella",status:"riferimento iniziale da verificare dinamicamente",deltaFromCurrent:saddle!==null&&curSaddle!==null?rnd(saddle-curSaddle,0):null},
+      crank:{length:crankValid?crankLength:null,referenceLength:170,deltaVsReference:pedalPath?.deltaVs170??null,pedalPath},
       current:{saddle:curSaddle,setback:num(current.setback),drop:num(current.drop),reach:num(current.reach)},
       setback:{value:num(current.setback),unit:"mm",status:"misura attuale, non ottimizzata"},
       drop:{value:num(current.drop),unit:"mm",status:"misura attuale, non ottimizzata"},
       reach:{value:num(current.reach),unit:"mm",status:"misura attuale, non ottimizzata"},
       frame:{stack,reach:frameReach,stemLength:stem,stemAngle:num(b.stemAngle),seatAngle:num(b.seatAngle),headAngle:num(b.headAngle),type:b.type||null},
       feet,
-      disclaimer:"La formula cavallo × 0,883 è soltanto una baseline storica. La quota effettiva dipende da pedivelle, pedali, scarpe, sella, mobilità, obiettivo, comfort e cinematica; va verificata sul ciclista."
+      disclaimer:"La formula cavallo × 0,883 è soltanto una baseline storica e non viene corretta automaticamente in base alla pedivella: una pedivella più lunga aumenta il raggio e modifica sia l’estensione al PMI sia la flessione al PMA. La quota effettiva va verificata dinamicamente con video calibrato e valutazione del ciclista. Gli angoli articolari non sono dedotti dalla sola lunghezza pedivella."
     };
   }
   function cleatReference(f) {

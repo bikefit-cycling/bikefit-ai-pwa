@@ -15,9 +15,10 @@ Aprire `http://localhost:8080`. Per fotocamera e installazione PWA usare HTTPS o
 ## Funzioni presenti
 - Profili multipli con misure antropometriche.
 - Misure piede destro/sinistro e riferimenti 1ª/5ª MTP.
-- Schede multiple bici, geometria e componenti.
+- Schede multiple bici, geometria e componenti; lunghezza pedivella obbligatoria (mm).
 - Motore `biomechanics.js` integrato nell'interfaccia.
-- Baseline sella cavallo × 0,883, confronto con quota attuale e indicatori di completezza.
+- Baseline sella cavallo × 0,883 mantenuta come riferimento storico senza correzione automatica per pedivella; la lunghezza pedivella entra nella completezza del profilo e nel report cinematico.
+- Geometria della traiettoria del pedale: raggio, diametro, circonferenza e corsa verticale.
 - Calcolo geometrico degli angoli 2D da coordinate articolari.
 - Controllo qualità preliminare delle condizioni di ripresa video.
 - Caricamento video e anteprima fotocamera.
@@ -33,16 +34,17 @@ Aprire `http://localhost:8080`. Per fotocamera e installazione PWA usare HTTPS o
 
 ## Verifiche eseguite in questa build
 - Sintassi JavaScript del motore, del modulo di pose estimation, del service worker e dello script applicativo.
-- 7 asserzioni automatiche del motore: baseline, delta quota attuale, completezza, riferimento MTP, angolo geometrico, input non valido e qualità video.
+- 11 asserzioni automatiche del motore: baseline, delta quota attuale, completezza, riferimento MTP, angolo geometrico, input non valido e qualità video.
 
 ## Limiti ancora aperti prima di un uso Professional in produzione
-1. Migliorare la pose estimation con tracking temporale più robusto, calibrazione prospettica e stima dell'incertezza.
-2. Migliorare la gestione di codec e compatibilità MediaRecorder sui diversi dispositivi; verificare registrazione su Safari iOS e browser Android reali.
-3. Validazione biomeccanica dei criteri e delle soglie con bike fitter qualificati e dati di riferimento.
-4. Algoritmo multi-parametro per raccomandazioni di fitting, con vincoli dei componenti e spiegazione dei risultati.
-5. Database verificato di geometrie telaio/componenti.
-6. Backend sicuro, autenticazione, ruoli e sincronizzazione multi-dispositivo: i dati attuali restano nel localStorage del dispositivo.
-7. Test end-to-end su dispositivi iOS/Android e browser reali.
+1. Validare con protocolli dinamici la relazione tra lunghezza pedivella, cinematica articolare e scelta dell’altezza sella.
+2. Migliorare la pose estimation con tracking temporale più robusto, calibrazione prospettica e stima dell'incertezza.
+3. Migliorare la gestione di codec e compatibilità MediaRecorder sui diversi dispositivi; verificare registrazione su Safari iOS e browser Android reali.
+4. Validazione biomeccanica dei criteri e delle soglie con bike fitter qualificati e dati di riferimento.
+5. Algoritmo multi-parametro per raccomandazioni di fitting, con vincoli dei componenti e spiegazione dei risultati.
+6. Database verificato di geometrie telaio/componenti.
+7. Backend sicuro, autenticazione, ruoli e sincronizzazione multi-dispositivo: i dati attuali restano nel localStorage del dispositivo.
+8. Test end-to-end su dispositivi iOS/Android e browser reali.
 
 ## Requisiti della computer vision
 - Al primo avvio dell’analisi è necessaria una connessione Internet per scaricare il runtime MediaPipe e il modello Pose Landmarker.
