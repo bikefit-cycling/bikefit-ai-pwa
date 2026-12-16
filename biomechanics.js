@@ -25,7 +25,7 @@
     // Non applichiamo una correzione automatica all'altezza sella: la pedivella cambia
     // sia l'estensione al PMI sia la flessione al PMA. La quota va verificata dinamicamente.
     const saddle=rawSaddle!==null && crankValid ? rnd(rawSaddle,0) : null;
-    const pedalPath=crankValid ? {length:crankLength,radius:crankLength,diameter:rnd(crankLength*2,1),circumference:rnd(2*Math.PI*crankLength,1),deltaVs170:rnd(crankLength-170,1),verticalStroke:rnd(crankLength*2,1),status:"Geometria ideale della traiettoria dell’asse pedale; non include lunghezza pedale, scarpa o movimento del piede."} : null;
+    const pedalPath=crankValid ? {length:crankLength,radius:crankLength,diameter:rnd(crankLength*2,1),circumference:rnd(2*Math.PI*crankLength,1),deltaVs170:rnd(crankLength-170,1),verticalStroke:rnd(crankLength*2,1),topDeadCenterOffset:rnd(crankLength,1),bottomDeadCenterOffset:rnd(-crankLength,1),status:"Geometria ideale: raggio = lunghezza pedivella; diametro ed escursione verticale = 2 × lunghezza; circonferenza = 2π × lunghezza. Non include pedale, scarpa o movimento del piede."} : null;
     const feet=["right","left"].map(side=>{
       const f=r.feet?.[side]||{}, L=num(f.length), m1=num(f.mtp1), m5=num(f.mtp5);
       const valid=L!==null && L>0;

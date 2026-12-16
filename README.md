@@ -54,3 +54,11 @@ Aprire `http://localhost:8080`. Per fotocamera e installazione PWA usare HTTPS o
 
 ## Nota di sicurezza e metodo
 La formula cavallo × 0,883 è una baseline storica, non una prescrizione. Le misure e gli angoli 2D non sostituiscono valutazione dinamica, feedback del ciclista o valutazione clinica.
+
+
+## V5 — dettaglio geometria pedivella
+- Report separa raggio/lunghezza, diametro, circonferenza per giro ed escursione verticale PMS–PMI.
+- Mostra gli offset geometrici ideali dell’asse pedale rispetto al movimento centrale ai due punti morti.
+- Spiega che una pedivella più lunga può modificare flessione al PMS ed estensione al PMI, ma non calcola angoli articolari senza misure dinamiche.
+- Cache PWA aggiornata a `bikefit-ai-shell-v6`.
+- Baseline sella cavallo × 0,883 resta invariata e indicativa: nessuna correzione automatica in base alla pedivella.
